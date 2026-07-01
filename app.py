@@ -178,7 +178,12 @@ def logout():
     return redirect(url_for('login'))
 
 if __name__ == '__main__':
+    # ... (Keep all your existing models and routes exactly as they are) ...
+
+# 1. REMOVE or update the code at the bottom of app.py so db.create_all() runs on import
     with app.app_context():
-        db.create_all()  # Automatically creates tables if they don't exist
-    port = int(os.environ.get('PORT', 5000))
-    app.run(host='0.0.0.0', port=port)
+        db.create_all()  # This will now run whenever Gunicorn imports the app
+
+    if __name__ == '__main__':
+        port = int(os.environ.get('PORT', 5000))
+        app.run(host='0.0.0.0', port=port)
