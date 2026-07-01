@@ -8,7 +8,10 @@ app = Flask(__name__)
 app.config.from_object(Config)
 db = SQLAlchemy(app)
 
-# Models
+# ==========================================
+# Database Models
+# ==========================================
+
 class User(db.Model):
     __tablename__ = 'users'
     user_id = db.Column(db.Integer, primary_key=True)
@@ -25,7 +28,7 @@ class Ride(db.Model):
     driver_id = db.Column(db.Integer, db.ForeignKey('users.user_id'), nullable=False)
     pickup_location = db.Column(db.String(100), nullable=False)
     drop_location = db.Column(db.String(100), nullable=False)
-    departure_time = db.Column(db.String(50), nullable=False) # Simplified as string for this basic version
+    departure_time = db.Column(db.String(50), nullable=False)
     available_seats = db.Column(db.Integer, nullable=False)
     status = db.Column(db.String(20), default='active') # active, completed, cancelled
     
@@ -40,6 +43,11 @@ class Booking(db.Model):
     
     ride = db.relationship('Ride', backref=db.backref('bookings', lazy=True))
     rider = db.relationship('User', backref=db.backref('my_bookings', lazy=True))
+
+
+# ==========================================
+# Application Routes
+# ==========================================
 
 @app.route('/')
 def index():
@@ -177,13 +185,15 @@ def logout():
     flash('Logged out successfully.', 'info')
     return redirect(url_for('login'))
 
+
+# ==========================================
+# Server Initialization
+# ==========================================
+
+# Globally initialized context (Executed when Gunicorn imports this module)
+with app.app_context():
+    db.create_all()
+
 if __name__ == '__main__':
-    # ... (Keep all your existing models and routes exactly as they are) ...
-
-# 1. REMOVE or update the code at the bottom of app.py so db.create_all() runs on import
-    with app.app_context():
-        db.create_all()  # This will now run whenever Gunicorn imports the app
-
-    if __name__ == '__main__':
-        port = int(os.environ.get('PORT', 5000))
-        app.run(host='0.0.0.0', port=port)
+    port = int(os.environ.get('PORT', 5000))
+    app.run(host='0.0.0.0', port=port)
