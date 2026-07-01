@@ -1,0 +1,49 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-6">
+        <div class="card p-4 my-4">
+            <h3 class="text-center mb-4 fw-bold text-success">Create Companion Account</h3>
+            <form method="POST">
+                <div class="mb-3">
+                    <label class="form-label">Full Name</label>
+                    <input type="text" name="name" class="form-control" required>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">College Email Address</label>
+                    <input type="email" name="email" class="form-control" placeholder="yourname@college.edu" required>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Phone Number</label>
+                    <input type="text" name="phone" class="form-control" required>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Password</label>
+                    <input type="password" name="password" class="form-control" required>
+                </div>
+                <div class="form-check form-switch mb-3">
+                    <input class="form-check-input" type="checkbox" id="isDriverSwitch" name="is_driver" onchange="toggleVehicleFields()">
+                    <label class="form-check-input-label" for="isDriverSwitch">I have a vehicle (Register as Driver/Companion)</label>
+                </div>
+                <div class="mb-4 d-none" id="vehicleFields">
+                    <label class="form-label">Vehicle Registration No. & Model</label>
+                    <input type="text" name="vehicle_details" class="form-control" placeholder="e.g., Honda Activa - DL3CXXXX">
+                </div>
+                <button type="submit" class="btn btn-success w-100 py-2">Sign Up</button>
+            </form>
+            <p class="text-center mt-3 mb-0">Already registered? <a href="{{ url_for('login') }}">Login here</a></p>
+        </div>
+    </div>
+</div>
+<script>
+function toggleVehicleFields() {
+    var checkBox = document.getElementById("isDriverSwitch");
+    var fields = document.getElementById("vehicleFields");
+    if (checkBox.checked == true){
+        fields.classList.remove("d-none");
+    } else {
+        fields.classList.add("d-none");
+    }
+}
+</script>
+{% endblock %}

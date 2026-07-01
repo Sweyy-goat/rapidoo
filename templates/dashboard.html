@@ -1,0 +1,102 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="row">
+    <!-- Left column: Actions & Ride Offers -->
+    <div class="col-md-7">
+        {% if user.is_driver %}
+        <div class="card p-4 mb-4 bg-white">
+            <h4 class="fw-bold mb-3 text-primary">📣 Offer a Campus Ride</h4>
+            <form action="{{ url_for('offer_ride') }}" method="POST">
+                <div class="row g-3">
+                    <div class="col-sm-6">
+                        <label class="form-label">From (Pickup)</label>
+                        <input type="text" name="pickup" class="form-control" placeholder="e.g. Hostel Block B" required>
+                    </div>
+                    <div class="col-sm-6">
+                        <label class="form-label">To (Destination)</label>
+                        <input type="text" name="drop" class="form-control" placeholder="e.g. Seminar Hall 3" required>
+                    </div>
+                    <div class="col-sm-6">
+                        <label class="form-label">Departure Time</label>
+                        <input type="text" name="time" class="form-control" placeholder="e.g. 10:15 AM" required>
+                    </div>
+                    <div class="col-sm-6">
+                        <label class="form-label">Available Seats</label>
+                        <input type="number" name="seats" min="1" max="4" class="form-control" required>
+                    </div>
+                </div>
+                <button type="submit" class="btn btn-primary mt-3 w-100">Post Ride Availability</button>
+            </form>
+        </div>
+        {% endif %}
+
+        <div class="card p-4">
+            <h4 class="fw-bold mb-3">🚗 Active Campus Rides Nearby</h4>
+            {% if available_rides %}
+                <div class="list-group">
+                {% for ride in available_rides %}
+                    <div class="list-group-item list-group-item-action d-flex justify-content-between align-items-center p-3 mb-2 border rounded">
+                        <div>
+                            <h6 class="mb-1 fw-bold">{{ ride.pickup_location }} ➔ {{ ride.drop_location }}</h6>
+                            <small class="text-muted">Driver: <strong>{{ ride.driver.name }}</strong> ({{ ride.driver.vehicle_details }})</small><br>
+                            <small class="text-primary">Leaves at: {{ ride.departure_time }}</small>
+                        </div>
+                        <div class="text-end">
+                            <span class="badge bg-secondary mb-2 d-block">{{ ride.available_seats }} seats left</span>
+                            <form action="{{ url_for('book_ride', ride_id=ride.ride_id) }}" method="POST">
+                                <button type="submit" class="btn btn-sm btn-outline-success">Request Companion</button>
+                            </form>
+                        </div>
+                    </div>
+                {% endfor %}
+                </div>
+            {% else %}
+                <p class="text-muted">No rides available right now. Check back soon!</p>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Right column: Your Status / Requests -->
+    <div class="col-md-5">
+        {% if user.is_driver and received_bookings %}
+        <div class="card p-4 mb-4 border border-warning bg-light">
+            <h5 class="fw-bold text-warning mb-3">🔔 Pending Companion Requests</h5>
+            <div class="list-group">
+                {% for booking in received_bookings %}
+                <div class="list-group-item p-3 mb-2 border rounded">
+                    <h6><strong>{{ booking.rider.name }}</strong> wants to join your ride</h6>
+                    <small class="text-muted">{{ booking.ride.pickup_location }} ➔ {{ booking.ride.drop_location }}</small>
+                    <div class="mt-2 d-flex gap-2">
+                        <form action="{{ url_for('manage_booking', booking_id=booking.booking_id, action='accept') }}" method="POST">
+                            <button type="submit" class="btn btn-xs btn-success btn-sm">Accept</button>
+                        </form>
+                        <form action="{{ url_for('manage_booking', booking_id=booking.booking_id, action='reject') }}" method="POST">
+                            <button type="submit" class="btn btn-xs btn-danger btn-sm">Decline</button>
+                        </form>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+        {% endif %}
+
+        <div class="card p-4 mb-4">
+            <h5 class="fw-bold mb-3">📋 Your Bookings (As Passenger)</h5>
+            {% if my_bookings %}
+                {% for b in my_bookings %}
+                <div class="border p-2 mb-2 rounded bg-light">
+                    <strong>{{ b.ride.pickup_location }} to {{ b.ride.drop_location }}</strong><br>
+                    <small>Time: {{ b.ride.departure_time }} | Driver Phone: {{ b.ride.driver.phone }}</small><br>
+                    Status: 
+                    {% if b.status == 'requested' %}<span class="badge bg-warning">Pending Approval</span>
+                    {% elif b.status == 'accepted' %}<span class="badge bg-success">Accepted</span>
+                    {% else %}<span class="badge bg-danger">Declined</span>{% endif %}
+                </div>
+                {% endfor %}
+            {% else %}
+                <p class="text-muted small">You haven't requested any rides yet.</p>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}
